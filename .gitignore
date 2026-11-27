@@ -1,0 +1,15 @@
+# PyInstaller output
+build/
+dist/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# IDE configuration
+.idea/
+.vscode/
+
+# Custom folders
+0ther/
+OtherScripts/
