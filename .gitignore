@@ -13,3 +13,6 @@ __pycache__/
 # Custom folders
 0ther/
 OtherScripts/
+
+*.spec
+*.txt

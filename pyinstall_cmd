@@ -1,1 +1,1 @@
-pyinstaller --onefile --noconsole --clean --noconfirm --name botcompose --icon robo.ico --add-data "robo.ico;." --add-data "robo.png;." --distpath "Botcomposer" --workpath "%TEMP%\pyi_botcompose_build" --specpath "%TEMP%\pyi_botcompose_spec" main.py
+pyinstaller --onefile --noconsole --clean --noconfirm --name botcompose --icon robo.ico --add-data "robo.ico;." --paths "Models" --distpath "Botcomposer" main.py
