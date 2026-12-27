@@ -1,6 +1,0 @@
-mouse
-keyboard
-screeninfo
-pyautogui
-pillow
-opencv-python
