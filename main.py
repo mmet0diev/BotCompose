@@ -1,11 +1,30 @@
+import ctypes
 import os
 import sys
-# Add the path of the Models directory to the system path
-dir_path = os.path.dirname(os.path.realpath(__file__))
-sys.path.append(os.path.join(dir_path, "Models"))
 import threading
-from Models.Bot import Bot
+from pathlib import Path
 from screeninfo import get_monitors
+
+if sys.platform == "win32":
+    try:
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
+            "com.mmet0diev.botcompose"
+        )
+    except Exception:
+        pass
+
+
+def resource_path(rel: str) -> str:
+    base = Path(getattr(sys, "_MEIPASS", os.path.dirname(os.path.realpath(__file__))))
+    return str(base / rel)
+
+
+models_dir = resource_path("Models")
+if models_dir not in sys.path:
+    sys.path.append(models_dir)
+
+from app_ui import AppUI  # noqa: E402
+from Models.Bot import Bot  # noqa: E402
 
 monitor = get_monitors()[0]  # Assuming the first monitor
 width = monitor.width
@@ -235,151 +254,16 @@ def replay_kb(reps = 1):
     for i in range(reps):
         bot.play_kb()
 
-import tkinter as tk
-
-class AppUI():
-    
-    def __init__(self) -> None:
-        self.root = tk.Tk()
-        self.root.title("Bot Controller")
-        if width == 1366 and height == 768:
-            self.root.geometry("600x400")
-        elif width == 1920 and height == 1080:
-            self.root.geometry("900x550")
-        self.root.resizable(False, False)
-        self.root.columnconfigure([0, 1, 2, 3], pad=20)
-        self.root.rowconfigure([0, 1, 2, 3, 4, 5, 6, 7], pad=20)
-
-        # Define widgets
-        bot_label = tk.Label(self.root, text="BOTCOMPOSE", font=("Helvetica", 20), pady=5)
-        screen_res_label = tk.Label(self.root, text=f"Screen Resolution: {get_screen_resolution()}", font=("Helvetica", 12))
-
-        mouse_filepath_entry = tk.Entry(self.root)
-        kb_filepath_entry = tk.Entry(self.root)
-        mouse_rec_btn = tk.Button(self.root, text="rec mouse", pady=5, command=lambda: self.callMouseRec(mouse_filepath_entry.get()))
-        kb_rec_btn = tk.Button(self.root, text="rec kb", pady=5, command=lambda: self.callKbRec(kb_filepath_entry.get()))
-
-        mouse_label1 = tk.Label(self.root, text="Enter output file path. -->")
-        mouse_label2 = tk.Label(self.root, text="Enter number of re-plays -->")
-        kb_label1 = tk.Label(self.root, text="Enter output file path. -->")
-        kb_label2 = tk.Label(self.root, text="Enter number of re-plays -->")
-
-        mouse_play_entry = tk.Entry(self.root, name="1")
-        mouse_play_btn = tk.Button(self.root, text="play mouse", pady=5, command=lambda: self.replay_mouse_btn_clicked(mouse_play_entry))
-        kb_play_entry = tk.Entry(self.root)
-        kb_play_btn = tk.Button(self.root, text="play kb", pady=5, command=lambda: self.replay_kb_btn_clicked(kb_play_entry))
-
-
-        file_read_label = tk.Label(self.root, text="Read from file ->")
-        file_input_field = tk.Entry(self.root)
-        file_read_btn = tk.Button(self.root, text="Run", pady=5)
-        file_read_btn.configure(command=lambda: read_from_file(file_input_field.get()))
-
-        manual_label = tk.Label(self.root, text="Run commands manually ->")
-        man_input_field = tk.Entry(self.root)
-        man_run_btn = tk.Button(self.root, text="Run", command=lambda: manual_input(man_input_field.get()))
-
-        # Pack widgets
-        # span across all columns
-        bot_label.grid(row=0, column=0, columnspan=4)
-        screen_res_label.grid(row=1, column=0, columnspan=4)
-
-        mouse_label1.grid(row=2, column=0)
-        mouse_filepath_entry.grid(row=2, column=1)
-        mouse_rec_btn.grid(row=2, column=2)
-        mouse_label2.grid(row=4, column=0)
-        mouse_play_entry.grid(row=4, column=1)
-        mouse_play_btn.grid(row=4, column=2)
-
-        kb_label1.grid(row=3, column=0)
-        kb_filepath_entry.grid(row=3, column=1)
-        kb_rec_btn.grid(row=3, column=2)
-        kb_label2.grid(row=5, column=0)
-        kb_play_entry.grid(row=5, column=1)
-        kb_play_btn.grid(row=5, column=2)
-
-        file_read_label.grid(row=6, column=0)
-        file_input_field.grid(row=6, column=1)
-        file_read_btn.grid(row=6, column=2)
-        manual_label.grid(row=7, column=0)
-        man_input_field.grid(row=7, column=1)
-        man_run_btn.grid(row=7, column=2)
-
-        # Center the bot_label widget
-        self.root.grid_columnconfigure(0, weight=1)
-        self.root.grid_columnconfigure(4, weight=1)
-        bot_label.grid_configure(sticky="nsew")
-
-        self.root.mainloop()
-
-
-    def replay_mouse_btn_clicked(self, entry):
-        value = entry.get()
-        if value:
-            try:
-                reps = int(value)
-                def execute_commands():
-                    for _ in range(reps):
-                        bot.play_mouse()
-
-                # Create and start a new thread for executing commands
-                execution_thread = threading.Thread(target=execute_commands)
-                execution_thread.start()
-            except ValueError:
-                print("Invalid input. Please enter a valid integer.")
-        else:
-            def execute_commands():
-                bot.play_mouse()
-
-            # Create and start a new thread for executing commands
-            execution_thread = threading.Thread(target=execute_commands)
-            execution_thread.start()
-
-    def replay_kb_btn_clicked(self, entry):
-        value = entry.get()
-        if value:
-            try:
-                reps = int(value)
-                def execute_commands():
-                    for _ in range(reps):
-                        bot.play_kb()
-
-                # Create and start a new thread for executing commands
-                execution_thread = threading.Thread(target=execute_commands)
-                execution_thread.start()
-            except ValueError:
-                print("Invalid input. Please enter a valid integer.")
-        else:
-            def execute_commands():
-                bot.play_kb()
-
-            # Create and start a new thread for executing commands
-            execution_thread = threading.Thread(target=execute_commands)
-            execution_thread.start()
-
-    def callMouseRec(self, entry):
-        def execute_commands():
-            if(entry == ""):
-                bot.rec_mouse()
-            else:
-                bot.rec_mouse(entry)
-
-        # Create and start a new thread for executing commands
-        execution_thread = threading.Thread(target=execute_commands)
-        execution_thread.start()
-
-    def callKbRec(self, entry):
-        def execute_commands():
-            if(entry == ""):
-                bot.rec_kb()
-            else:
-                bot.rec_kb(entry)
-
-        execution_thread = threading.Thread(target=execute_commands)
-        execution_thread.start()
-
 def run():
-    app = AppUI()
+    app = AppUI(
+        bot=bot,
+        get_screen_resolution=get_screen_resolution,
+        height=height,
+        manual_input=manual_input,
+        read_from_file=read_from_file,
+        resource_path=resource_path,
+        width=width,
+    )
 
 
 if __name__ == "__main__":

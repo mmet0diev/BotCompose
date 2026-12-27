@@ -1,2 +1,0 @@
-############### THIS COMMAND IS AN EXAMPLE ###############
-pyinstaller --onefile --noconsole --clean --noconfirm --name botcompose --icon robo.ico --distpath "C:\Users\maxurt\.myfolder" main.py
